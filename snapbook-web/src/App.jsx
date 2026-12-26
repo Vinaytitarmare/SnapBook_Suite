@@ -29,10 +29,12 @@ import {
   Plug,
   User,
   LogOut,
-  Cloud
+  Cloud,
+  Smartphone
 } from 'lucide-react';
 import { storage, mergePosts, DEFAULT_GEMINI_MODEL } from './utils/storage';
 import { api, authStorage } from './utils/api';
+import { DOWNLOAD_LINKS } from './config/links';
 import {
   detectPlatformAndDomain,
   extractMetadataWeb,
@@ -58,6 +60,77 @@ const PlatformIcon = ({ platform, size = 15 }) => {
     default:
       return <Globe size={size} color={color} />;
   }
+};
+
+const DownloadsSection = ({ compact = false }) => {
+  const hasEdge = Boolean(DOWNLOAD_LINKS.edgeExtensionUrl);
+  const hasMobile = Boolean(DOWNLOAD_LINKS.mobileAppUrl);
+
+  return (
+    <section className={`downloads-section ${compact ? 'compact' : ''}`}>
+      <div className="downloads-header">
+        <span className="downloads-eyebrow">Get Snapbook</span>
+        {!compact && <p>Save pages from Edge or capture links from your Android phone.</p>}
+      </div>
+      <div className="downloads-grid">
+        {hasEdge ? (
+          <a
+            className="download-tile"
+            href={DOWNLOAD_LINKS.edgeExtensionUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div className="download-icon">
+              <Globe size={18} />
+            </div>
+            <div className="download-meta">
+              <span className="download-title">Edge Extension</span>
+              <span className="download-sub">Microsoft Edge Add-ons</span>
+            </div>
+            <ExternalLink size={14} className="download-arrow" />
+          </a>
+        ) : (
+          <div className="download-tile disabled">
+            <div className="download-icon">
+              <Globe size={18} />
+            </div>
+            <div className="download-meta">
+              <span className="download-title">Edge Extension</span>
+              <span className="download-sub">Link coming soon</span>
+            </div>
+          </div>
+        )}
+
+        {hasMobile ? (
+          <a
+            className="download-tile"
+            href={DOWNLOAD_LINKS.mobileAppUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div className="download-icon">
+              <Smartphone size={18} />
+            </div>
+            <div className="download-meta">
+              <span className="download-title">Mobile App</span>
+              <span className="download-sub">Download Android APK</span>
+            </div>
+            <Download size={14} className="download-arrow" />
+          </a>
+        ) : (
+          <div className="download-tile disabled">
+            <div className="download-icon">
+              <Smartphone size={18} />
+            </div>
+            <div className="download-meta">
+              <span className="download-title">Mobile App</span>
+              <span className="download-sub">Link coming soon</span>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
 };
 
 const createId = () =>
@@ -111,9 +184,20 @@ export default function App() {
   const [extensionConnected, setExtensionConnected] = useState(false);
   const [toast, setToast] = useState(null);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
+  const [splashFading, setSplashFading] = useState(false);
 
   const fileInputRef = useRef(null);
   const toastTimerRef = useRef(null);
+
+  useEffect(() => {
+    const fadeTimer = setTimeout(() => setSplashFading(true), 2650);
+    const hideTimer = setTimeout(() => setShowSplash(false), 3000);
+    return () => {
+      clearTimeout(fadeTimer);
+      clearTimeout(hideTimer);
+    };
+  }, []);
 
   const showToast = (message, type = 'info') => {
     setToast({ message, type });
@@ -650,6 +734,22 @@ export default function App() {
     return { total: posts.length, starred, queued, platforms };
   }, [posts]);
 
+  if (showSplash) {
+    return (
+      <div className={`splash-screen ${splashFading ? 'fading' : ''}`}>
+        <div className="splash-inner">
+          <div className="splash-logo">
+            <Bookmark size={28} color="#F6F4EF" fill="#F6F4EF" />
+          </div>
+          <h1 className="splash-title">Snapbook</h1>
+          <div className="splash-track">
+            <div className="splash-bar" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className={`app-shell ${isDraggingFile ? 'dragging-file' : ''}`}
@@ -828,6 +928,8 @@ export default function App() {
               </button>
             </form>
           </div>
+
+          <DownloadsSection />
         </main>
       ) : (
       <main className="main-container">
@@ -1028,6 +1130,8 @@ export default function App() {
             })}
           </section>
         )}
+
+        <DownloadsSection compact />
       </main>
       )}
 

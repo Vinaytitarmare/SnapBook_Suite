@@ -242,21 +242,46 @@ async function handleApi(req, res, pathname, method, headOnly) {
   }
 
   if (pathname === '/health' || pathname === '/api/health') {
-    sendJson(
-      req,
-      res,
-      200,
-      {
-        status: 'ok',
-        service: 'snapbook-web',
-        supabaseConfigured,
-        authConfigured,
-        jwtExpiresIn: JWT_EXPIRES_IN,
-        uptimeSeconds: Math.floor(process.uptime()),
-        timestamp: new Date().toISOString()
-      },
-      headOnly
-    );
+    let dbStatus = 'not_configured';
+    let dbLatencyMs = null;
+    let dbError = null;
+
+    if (supabase) {
+      const start = Date.now();
+      try {
+        const { error } = await supabase
+          .from('snapbook_users')
+          .select('id', { head: true, count: 'exact' })
+          .limit(1);
+        dbLatencyMs = Date.now() - start;
+        if (error) {
+          dbStatus = 'error';
+          dbError = error.message || 'Database ping failed';
+        } else {
+          dbStatus = 'ok';
+        }
+      } catch (err) {
+        dbLatencyMs = Date.now() - start;
+        dbStatus = 'error';
+        dbError = err?.message || 'Database ping failed';
+      }
+    }
+
+    const healthy = dbStatus !== 'error';
+    const payload = {
+      status: healthy ? 'ok' : 'degraded',
+      service: 'snapbook-web',
+      supabaseConfigured,
+      authConfigured,
+      dbStatus,
+      dbLatencyMs,
+      ...(dbError ? { dbError } : {}),
+      jwtExpiresIn: JWT_EXPIRES_IN,
+      uptimeSeconds: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString()
+    };
+
+    sendJson(req, res, healthy ? 200 : 503, payload, headOnly);
     return;
   }
 
