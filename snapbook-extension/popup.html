@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Snapbook</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app">
+
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 3a2 2 0 0 0-2 2v16l8-4 8 4V5a2 2 0 0 0-2-2H6z" />
+            </svg>
+          </div>
+          <span class="brand-name">Snapbook</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="accountBtn" class="icon-btn" title="Account" aria-label="Account">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span id="accountDot" class="account-dot" hidden></span>
+          </button>
+          <button id="openWebBtn" class="icon-btn" title="Open Snapbook Website" aria-label="Open Snapbook Website">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+          </button>
+          <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <nav id="tabBar" class="tabs">
+        <button class="tab active" data-tab="save">Save</button>
+        <button class="tab" data-tab="saved">
+          Saved <span id="savedCount" class="count-pill">0</span>
+        </button>
+      </nav>
+
+      <main id="saveView" class="view">
+        <div class="page-card">
+          <div class="page-meta">
+            <span id="platformBadge" class="platform-pill">WEB</span>
+            <span id="pageDomain" class="domain-text">detecting...</span>
+          </div>
+          <div id="pageTitle" class="page-title">Loading current page...</div>
+        </div>
+
+        <label class="field">
+          <span class="field-label">Additional Note <span class="optional">(optional)</span></span>
+          <textarea
+            id="noteInput"
+            rows="3"
+            placeholder="Why are you saving this page?"
+          ></textarea>
+        </label>
+
+        <button id="saveBtn" class="primary-btn">Save to Snapbook</button>
+        <div id="saveStatus" class="status" hidden></div>
+      </main>
+
+      <main id="savedView" class="view" hidden>
+        <div class="saved-header">
+          <button id="copyJsonBtn" class="ghost-btn">Copy JSON</button>
+          <button id="openDashboardBtn" class="ghost-btn accent">Open Website ↗</button>
+        </div>
+        <div id="savedList" class="saved-list"></div>
+      </main>
+
+      <main id="settingsView" class="view" hidden>
+        <div class="settings-top">
+          <span class="settings-title">Settings</span>
+          <button id="backBtn" class="text-btn">← Back</button>
+        </div>
+
+        <label class="field">
+          <span class="field-label">Gemini API Key</span>
+          <input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Gemini Model</span>
+          <div class="model-presets">
+            <button type="button" class="preset" data-model="gemini-2.0-flash">2.0 Flash</button>
+            <button type="button" class="preset" data-model="gemini-1.5-flash">1.5 Flash</button>
+            <button type="button" class="preset" data-model="gemini-1.5-pro">1.5 Pro</button>
+          </div>
+          <input id="modelInput" type="text" placeholder="gemini-2.0-flash" />
+        </label>
+
+        <label class="field">
+          <div class="label-row">
+            <span class="field-label">Website URL</span>
+            <button id="resetEnvBtn" type="button" class="text-btn small">Use .env default</button>
+          </div>
+          <input id="webUrlInput" type="url" placeholder="https://your-app.onrender.com" />
+        </label>
+
+        <button id="saveSettingsBtn" class="primary-btn">Save Settings</button>
+        <div id="settingsStatus" class="status" hidden></div>
+      </main>
+
+      <main id="accountView" class="view" hidden>
+        <div class="settings-top">
+          <span class="settings-title">Account</span>
+          <button id="accountBackBtn" class="text-btn">← Back</button>
+        </div>
+
+        <div id="authSignedOut" class="auth-block">
+          <input id="authEmailInput" type="email" placeholder="Email" autocomplete="email" />
+          <input id="authPasswordInput" type="password" placeholder="Password (min 6 chars)" autocomplete="current-password" />
+          <div class="auth-btn-row">
+            <button id="loginBtn" type="button" class="primary-btn">Sign In</button>
+            <button id="registerBtn" type="button" class="ghost-btn">Sign Up</button>
+          </div>
+          <div id="authStatus" class="status" hidden></div>
+        </div>
+
+        <div id="authSignedIn" class="auth-block" hidden>
+          <div class="account-box">
+            <div>
+              <div class="account-label">Signed in</div>
+              <div id="accountEmailText" class="account-email"></div>
+            </div>
+            <button id="logoutBtn" type="button" class="text-btn danger">Sign Out</button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
