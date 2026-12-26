@@ -19,5 +19,7 @@ yarn-error.*
 *.mobileprovision
 *.orig.*
 *.tsbuildinfo
+*.DS_Store
 .DS_Store
 Thumbs.db
+*.zip
